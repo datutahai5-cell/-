@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ミニ連絡メーカー | 小学校教員向け連絡帳作成・印刷ツール</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 教科書体に近い丸みのある読みやすい日本語フォントを読み込み -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+    <!-- アイコン用 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* 基本フォント設定 */
+        body {
+            font-family: 'BIZ UDPGothic', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+        }
+        .font-maru {
+            font-family: 'Zen Maru Gothic', sans-serif;
+        }
+
+        /* プレビュー用紙（A4サイズ比率）のスタイル */
+        .a4-sheet {
+            width: 210mm;
+            height: 297mm;
+            background: white;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            margin: 0 auto;
+            padding: 10mm;
+            box-sizing: border-box;
+            display: grid;
+            gap: 6mm;
+            position: relative;
+            transform-origin: top center;
+        }
+
+        /* 切り取り線（トンボ・点線） */
+        .cut-guide-v {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            border-left: 1px dashed #94a3b8;
+            pointer-events: none;
+        }
+        .cut-guide-h {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            border-top: 1px dashed #94a3b8;
+            pointer-events: none;
+        }
+
+        /* 連絡カードのデザイン */
+        .renraku-card {
+            border: 2px solid #334155;
+            border-radius: 8px;
+            padding: 4mm 5mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            box-sizing: border-box;
+            background-color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 縦書き用スタイル（右から左へ） */
+        .vertical-card {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+        }
+        /* 2桁の半角数字を縦中横（横並び）にする */
+        .tcy {
+            text-combine-upright: all;
+        }
+
+        /* 印刷時の専用スタイル */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            body {
+                background: none;
+                margin: 0;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-area-wrapper {
+                padding: 0 !important;
+                margin: 0 !important;
+                background: none !important;
+                display: block !important;
+                overflow: visible !important;
+            }
+            .a4-sheet {
+                box-shadow: none;
+                margin: 0;
+                width: 210mm;
+                height: 297mm;
+                page-break-after: always;
+                transform: scale(1) !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ヘッダー（印刷時は非表示） -->
+    <header class="no-print bg-emerald-600 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <i data-lucide="notebook-pen" class="w-7 h-7"></i>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-wide font-maru">ミニ連絡メーカー</h1>
+                    <p class="text-xs text-emerald-100 hidden sm:block">入力するだけ！B4連絡帳にそのまま貼れるサイズでA4に面付け印刷</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="loadSampleData()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>例文を入れる</span>
+                </button>
+                <button onclick="clearForm()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>クリア</span>
+                </button>
+                <button onclick="window.print()" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-sm sm:text-base px-4 py-2 rounded-lg shadow transition flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="printer" class="w-5 h-5"></i>
+                    <span>印刷する (A4)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- 左側：入力フォームパネル（印刷時は非表示） -->
+        <section class="no-print lg:col-span-5 space-y-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 h-fit">
+            
+            <!-- サイズ・レイアウト設定 -->
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="layout-grid" class="w-4 h-4 text-emerald-600"></i>
+                        <span>貼り付けサイズ＆面付け設定</span>
+                    </h2>
+                    <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">B4連絡帳対応</span>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="layoutMode" value="4" checked onchange="updatePreview()" class="peer sr-only">
+                        <div class="p-2.5 rounded-lg border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition text-center">
+                            <div class="font-bold text-sm text-slate-800">A4に 4枚 (2×2)</div>
+                            <div class="text-xs text-slate-500 mt-0.5">約 9.5 × 13.8 cm</div>
+                            <div class="text-[11px] text-emerald-700 font-medium mt-1">B4の1ページにスッキリ貼れる標準サイズ</div>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="layoutMode" value="2" onchange="updatePreview()" class="peer sr-only">
+                        <div class="p-2.5 rounded-lg border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition text-center">
+                            <div class="font-bold text-sm text-slate-800">A4に 2枚 (上下)</div>
+                            <div class="text-xs text-slate-500 mt-0.5">約 19.0 × 13.8 cm</div>
+                            <div class="text-[11px] text-emerald-700 font-medium mt-1">低学年や文字が多い日向けの大きめサイズ</div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- 枠デザイン選択 -->
+                <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-slate-600">書字方向：</span>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="setWritingMode('vertical')" id="btn-mode-vertical" class="mode-btn px-2.5 py-1 rounded border border-emerald-600 bg-emerald-600 text-white font-bold">縦書き（右→左）</button>
+                        <button type="button" onclick="setWritingMode('horizontal')" id="btn-mode-horizontal" class="mode-btn px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700">横書き</button>
+                    </div>
+                </div>
+
+                <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-slate-600">枠のデザイン：</span>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="setTheme('simple')" id="btn-theme-simple" class="theme-btn px-2.5 py-1 rounded border border-emerald-600 bg-emerald-600 text-white font-bold">シンプル</button>
+                        <button type="button" onclick="setTheme('cute')" id="btn-theme-cute" class="theme-btn px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700">まる枠（低学年向け）</button>
+                        <button type="button" onclick="setTheme('double')" id="btn-theme-double" class="theme-btn px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700">二重線</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 基本情報入力 -->
+            <div class="space-y-3">
+                <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5 border-b pb-1.5">
+                    <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
+                    <span>1. 日付・タイトル</span>
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">日付・曜日</label>
+                        <input type="text" id="inputDate" value="４月８日（水）のれんらく" oninput="updatePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">クラス名・差出人（任意）</label>
+                        <input type="text" id="inputClass" value="２年１組" oninput="updatePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 連絡内容入力 -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between border-b pb-1.5">
+                    <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
+                        <span>2. 時間割・学習予定・もちもの</span>
+                    </h2>
+                    <!-- よく使う定型語句ボタン -->
+                    <div class="flex gap-1">
+                        <button type="button" onclick="insertSnippet('１　\n２　\n３　\n４　\n５　')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300">+ 5時間割</button>
+                        <button type="button" onclick="insertSnippet('【もちもの】\n・')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300">+ もちもの</button>
+                    </div>
+                </div>
+                <div>
+                    <textarea id="inputBody" rows="7" oninput="updatePreview()" placeholder="ここに連絡内容を入力してください" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm leading-relaxed focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">１　こくご（きょうかしょ・ノート）
+２　さんすう（きょうかしょ・ノート）
+３　たいいく（たいそうふく）
+４　せいかつ
+５　がっかつ
+
+【もちもの】
+・ぞうきん２まい（きめいする）
+・おどうぐばこ</textarea>
+                </div>
+                
+                <!-- 文字サイズ微調整 -->
+                <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                    <span class="text-xs font-bold text-slate-600">文字の大きさ：</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="changeFontSize(-1)" class="w-7 h-7 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700 flex items-center justify-center">-</button>
+                        <span id="fontSizeLabel" class="text-xs font-bold w-12 text-center">標準</span>
+                        <button type="button" onclick="changeFontSize(1)" class="w-7 h-7 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700 flex items-center justify-center">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下校時刻・サイン欄 -->
+            <div class="space-y-3">
+                <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5 border-b pb-1.5">
+                    <i data-lucide="clock" class="w-4 h-4 text-emerald-600"></i>
+                    <span>3. 下校時刻・おうちの方へ</span>
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">下校時刻・お知らせ</label>
+                        <input type="text" id="inputFooter" value="下校：１４じ４５ふんごろ" oninput="updatePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div class="flex items-end pb-1">
+                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="inputSignBox" checked onchange="updatePreview()" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                            <span class="text-xs font-bold text-slate-700">「おうちの人のサイン欄」をつける</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 右側：印刷プレビューパネル -->
+        <section class="lg:col-span-7 flex flex-col">
+            <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3 bg-white px-4 py-2.5 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex items-center gap-2 text-sm font-bold text-slate-700">
+                    <i data-lucide="eye" class="w-4 h-4 text-emerald-600"></i>
+                    <span>印刷プレビュー（A4用紙）</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-500">
+                    <span>表示倍率:</span>
+                    <button onclick="setZoom(0.55)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">小</button>
+                    <button onclick="setZoom(0.7)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">中</button>
+                    <button onclick="setZoom(0.85)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">大</button>
+                </div>
+            </div>
+
+            <!-- 用紙表示コンテナ -->
+            <div class="print-area-wrapper flex-1 bg-slate-300/70 rounded-2xl p-4 sm:p-6 overflow-auto flex justify-center items-start border border-slate-300" style="min-height: 550px;">
+                <div id="a4Preview" class="a4-sheet">
+                    <!-- JavaScriptでここに連絡カードを自動生成 -->
+                </div>
+            </div>
+
+            <div class="no-print mt-3 text-xs text-slate-500 flex items-center gap-1.5 px-1">
+                <i data-lucide="info" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>印刷ダイアログが開いたら、用紙サイズを「A4」、倍率を「100%（実際のサイズ）」に設定して印刷してください。</span>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // アイコン初期化
+        lucide.createIcons();
+
+        // 状態管理変数
+        let currentWritingMode = 'vertical'; // 'vertical'（縦書き） or 'horizontal'（横書き）
+        let currentTheme = 'simple';
+        let fontSizeOffset = 0; // -2 〜 +3
+        let currentZoom = 0.7;
+
+        // 初期ズーム設定（画面幅に合わせて自動調整）
+        function initZoom() {
+            const width = window.innerWidth;
+            if (width < 640) {
+                currentZoom = 0.42;
+            } else if (width < 1024) {
+                currentZoom = 0.65;
+            } else {
+                currentZoom = 0.7;
+            }
+            applyZoom();
+        }
+
+        // 手動ズーム変更
+        function setZoom(zoomLevel) {
+            currentZoom = zoomLevel;
+            applyZoom();
+        }
+
+        // ズーム適用
+        function applyZoom() {
+            const sheet = document.getElementById('a4Preview');
+            if (!sheet) return;
+            sheet.style.transform = `scale(${currentZoom})`;
+            // スケール縮小時の余白調整
+            const scaledHeight = 297 * currentZoom;
+            sheet.style.marginBottom = `-${297 - scaledHeight}mm`;
+        }
+
+        // 書字方向（縦書き・横書き）変更
+        function setWritingMode(mode) {
+            currentWritingMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('border-emerald-600', 'bg-emerald-600', 'text-white', 'font-bold');
+                btn.classList.add('border-slate-300', 'bg-white', 'text-slate-700');
+            });
+            const activeBtn = document.getElementById(`btn-mode-${mode}`);
+            activeBtn.classList.remove('border-slate-300', 'bg-white', 'text-slate-700');
+            activeBtn.classList.add('border-emerald-600', 'bg-emerald-600', 'text-white', 'font-bold');
+            updatePreview();
+        }
+
+        // テーマ変更
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.remove('border-emerald-600', 'bg-emerald-600', 'text-white', 'font-bold');
+                btn.classList.add('border-slate-300', 'bg-white', 'text-slate-700');
+            });
+            const activeBtn = document.getElementById(`btn-theme-${theme}`);
+            activeBtn.classList.remove('border-slate-300', 'bg-white', 'text-slate-700');
+            activeBtn.classList.add('border-emerald-600', 'bg-emerald-600', 'text-white', 'font-bold');
+            updatePreview();
+        }
+
+        // 文字サイズ変更
+        function changeFontSize(delta) {
+            fontSizeOffset = Math.max(-2, Math.min(3, fontSizeOffset + delta));
+            const labels = {
+                '-2': '極小',
+                '-1': 'やや小',
+                '0': '標準',
+                '1': 'やや大',
+                '2': '大',
+                '3': '特大'
+            };
+            document.getElementById('fontSizeLabel').textContent = labels[fontSizeOffset];
+            updatePreview();
+        }
+
+        // 定型文挿入
+        function insertSnippet(text) {
+            const textarea = document.getElementById('inputBody');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const current = textarea.value;
+            const prefix = (start > 0 && current[start - 1] !== '\n') ? '\n' : '';
+            textarea.value = current.substring(0, start) + prefix + text + current.substring(end);
+            textarea.focus();
+            updatePreview();
+        }
+
+        // HTMLエスケープ処理
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // 縦書き用の文字整形（半角2桁数字の縦中横化）
+        function formatVerticalText(escapedStr) {
+            // 全ブラウザ対応：連続する半角数字のうち、ちょうど2桁のものだけを縦中横（tcy）にする
+            return escapedStr.replace(/[0-9]+/g, function(match) {
+                if (match.length === 2) {
+                    return '<span class="tcy">' + match + '</span>';
+                }
+                return match;
+            });
+        }
+
+        // プレビュー描画更新
+        function updatePreview() {
+            const layoutMode = document.querySelector('input[name="layoutMode"]:checked').value; // '4' or '2'
+            const dateText = document.getElementById('inputDate').value;
+            const classText = document.getElementById('inputClass').value;
+            const bodyText = document.getElementById('inputBody').value;
+            const footerText = document.getElementById('inputFooter').value;
+            const showSignBox = document.getElementById('inputSignBox').checked;
+
+            const sheet = document.getElementById('a4Preview');
+
+            // グリッドレイアウトの設定
+            if (layoutMode === '4') {
+                sheet.style.gridTemplateColumns = '1fr 1fr';
+                sheet.style.gridTemplateRows = '1fr 1fr';
+            } else {
+                sheet.style.gridTemplateColumns = '1fr';
+                sheet.style.gridTemplateRows = '1fr 1fr';
+            }
+
+            // フォントサイズ計算（pt単位）
+            const baseBodyPt = layoutMode === '4' ? 10.5 : 13.5;
+            const actualBodyPt = baseBodyPt + (fontSizeOffset * 1.2);
+            const titlePt = layoutMode === '4' ? 12 : 15;
+
+            const isVertical = currentWritingMode === 'vertical';
+            let fontClass = currentTheme === 'cute' ? 'font-maru' : '';
+            if (isVertical) {
+                fontClass += ' vertical-card';
+            }
+
+            let cardHtml = '';
+
+            if (isVertical) {
+                // ==========================================
+                // 縦書き（右から左へ）レイアウトの生成
+                // ==========================================
+                let cardExtraStyle = 'padding: 4.5mm 4mm;';
+                let headerStyle = 'border-left: 2px solid #334155; padding-left: 2mm; margin-left: 2.5mm;';
+
+                if (currentTheme === 'cute') {
+                    cardExtraStyle = 'border: 2.5px dashed #475569; border-radius: 16px; padding: 4.5mm 4mm;';
+                    headerStyle = 'border-left: 2px dotted #64748b; background-color: #f8fafc; margin: -4.5mm -4mm -4.5mm 2.5mm; padding: 4.5mm 3.5mm 4.5mm 2mm; border-radius: 0 14px 14px 0;';
+                } else if (currentTheme === 'double') {
+                    cardExtraStyle = 'border: 4px double #1e293b; border-radius: 4px; padding: 4.5mm 4mm;';
+                    headerStyle = 'border-left: 3px double #1e293b; padding-left: 2mm; margin-left: 2.5mm;';
+                }
+
+                // 本文の各行を縦の列として整形
+                const formattedBody = escapeHtml(bodyText)
+                    .split('\n')
+                    .map(line => {
+                        const processed = formatVerticalText(line);
+                        if (line.trim().startsWith('【') && line.includes('】')) {
+                            return `<div style="font-weight: 700; margin-right: 1.5mm; margin-left: 0.5mm; background: #f1f5f9; padding: 1.5mm 0.5mm; border-radius: 3px; display: inline-block;">${processed}</div>`;
+                        }
+                        return `<div>${processed || '&nbsp;'}</div>`;
+                    })
+                    .join('');
+
+                cardHtml = `
+                    <div class="renraku-card ${fontClass}" style="${cardExtraStyle}">
+                        <div style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">
+                            <!-- 右端：ヘッダー（日付・クラス） -->
+                            <div style="${headerStyle} display: flex; justify-content: space-between; align-items: baseline; gap: 2mm; flex-shrink: 0;">
+                                <div style="font-weight: 700; font-size: ${titlePt}pt; letter-spacing: 0.04em;">
+                                    ${formatVerticalText(escapeHtml(dateText)) || '　'}
+                                </div>
+                                <div style="font-size: ${titlePt - 2.5}pt; color: #475569; white-space: nowrap;">
+                                    ${formatVerticalText(escapeHtml(classText))}
+                                </div>
+                            </div>
+
+                            <!-- 中央：本文（右から左へ列が並ぶ） -->
+                            <div style="font-size: ${actualBodyPt}pt; line-height: 1.55; letter-spacing: 0.03em; flex: 1; overflow: hidden;">
+                                ${formattedBody}
+                            </div>
+                        </div>
+
+                        <!-- 左端：フッター（下校時刻＆サイン欄） -->
+                        <div style="margin-right: 2mm; padding-right: 2mm; border-right: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: flex-end; gap: 2mm; flex-shrink: 0;">
+                            <div style="font-size: ${actualBodyPt - 0.5}pt; font-weight: 700; letter-spacing: 0.03em;">
+                                ${formatVerticalText(escapeHtml(footerText))}
+                            </div>
+                            ${showSignBox ? `
+                            <div style="border: 1px solid #475569; border-radius: 4px; width: ${layoutMode === '4' ? '10mm' : '12mm'}; height: ${layoutMode === '4' ? '28mm' : '36mm'}; padding: 1.5mm 0.8mm; font-size: 7pt; color: #475569; flex-shrink: 0; letter-spacing: 0.05em;">
+                                おうちの人サイン
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // ==========================================
+                // 横書き（左から右へ）レイアウトの生成
+                // ==========================================
+                let cardExtraStyle = '';
+                let headerStyle = 'border-bottom: 2px solid #334155; padding-bottom: 2mm; margin-bottom: 2.5mm;';
+
+                if (currentTheme === 'cute') {
+                    cardExtraStyle = 'border: 2.5px dashed #475569; border-radius: 16px;';
+                    headerStyle = 'border-bottom: 2px dotted #64748b; padding-bottom: 2mm; margin-bottom: 2.5mm; background-color: #f8fafc; margin: -4mm -5mm 2.5mm -5mm; padding: 3.5mm 5mm 2mm 5mm; border-radius: 14px 14px 0 0;';
+                } else if (currentTheme === 'double') {
+                    cardExtraStyle = 'border: 4px double #1e293b; border-radius: 4px;';
+                    headerStyle = 'border-bottom: 3px double #1e293b; padding-bottom: 2mm; margin-bottom: 2.5mm;';
+                }
+
+                const formattedBody = escapeHtml(bodyText)
+                    .split('\n')
+                    .map(line => {
+                        if (line.trim().startsWith('【') && line.includes('】')) {
+                            return `<div style="font-weight: 700; margin-top: 1.5mm; margin-bottom: 0.5mm; background: #f1f5f9; padding: 0.5mm 1.5mm; border-radius: 3px; display: inline-block;">${line}</div>`;
+                        }
+                        return `<div>${line || '&nbsp;'}</div>`;
+                    })
+                    .join('');
+
+                cardHtml = `
+                    <div class="renraku-card ${fontClass}" style="${cardExtraStyle}">
+                        <div>
+                            <!-- ヘッダー -->
+                            <div style="${headerStyle} display: flex; justify-content: space-between; align-items: baseline; gap: 2mm;">
+                                <div style="font-weight: 700; font-size: ${titlePt}pt; letter-spacing: 0.02em;">
+                                    ${escapeHtml(dateText) || '　'}
+                                </div>
+                                <div style="font-size: ${titlePt - 2.5}pt; color: #475569; white-space: nowrap;">
+                                    ${escapeHtml(classText)}
+                                </div>
+                            </div>
+
+                            <!-- 本文 -->
+                            <div style="font-size: ${actualBodyPt}pt; line-height: 1.48; word-break: break-all;">
+                                ${formattedBody}
+                            </div>
+                        </div>
+
+                        <!-- フッター（下校時刻＆サイン欄） -->
+                        <div style="margin-top: 2mm; padding-top: 2mm; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: flex-end; gap: 2mm;">
+                            <div style="font-size: ${actualBodyPt - 0.5}pt; font-weight: 700;">
+                                ${escapeHtml(footerText)}
+                            </div>
+                            ${showSignBox ? `
+                            <div style="border: 1px solid #475569; border-radius: 4px; width: ${layoutMode === '4' ? '26mm' : '34mm'}; height: ${layoutMode === '4' ? '10mm' : '12mm'}; padding: 0.5mm 1.5mm; font-size: 7pt; color: #475569; flex-shrink: 0;">
+                                おうちの人サイン
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 枚数分複製して配置
+            const count = parseInt(layoutMode, 10);
+            let cardsCombined = '';
+            for (let i = 0; i < count; i++) {
+                cardsCombined += cardHtml;
+            }
+
+            // 切り取り補助線（トンボ）を追加
+            let guides = '<div class="cut-guide-h"></div>';
+            if (layoutMode === '4') {
+                guides += '<div class="cut-guide-v"></div>';
+            }
+
+            sheet.innerHTML = guides + cardsCombined;
+        }
+
+        // 例文ロード（年度始め・学期始め用）
+        function loadSampleData() {
+            const samples = [
+                {
+                    date: '４月９日（木）のれんらく',
+                    cls: '１年１組',
+                    body: '１　がっこうたんけん\n２　こくご（ひらがな）\n３　せいかつ（おどうぐばこのつかいかた）\n\n【もちもの】\n・れんらくぶくろ\n・ふでばこ（えんぴつ５ほん・けしごむ）\n・ハンカチ、ティッシュ',
+                    footer: '下校：１１じ３０ぷんごろ'
+                },
+                {
+                    date: '９月１日（火）のれんらく',
+                    cls: '３年２組',
+                    body: '１　始業式・学活\n２　国語（教科書・ノート）\n３　算数（教科書・ノート）\n４　社会\n\n【もちもの】\n・夏休みのしゅくだい\n・うわばき、たいいくぎ\n・ぞうきん２まい',
+                    footer: '下校：１３じ３０ぷんごろ'
+                }
+            ];
+            // 現在の内容と違うサンプルを切り替え
+            const currentDate = document.getElementById('inputDate').value;
+            const next = currentDate.includes('４月９日') ? samples[1] : samples[0];
+
+            document.getElementById('inputDate').value = next.date;
+            document.getElementById('inputClass').value = next.cls;
+            document.getElementById('inputBody').value = next.body;
+            document.getElementById('inputFooter').value = next.footer;
+            updatePreview();
+        }
+
+        // フォームクリア
+        function clearForm() {
+            document.getElementById('inputDate').value = '　月　日（　）のれんらく';
+            document.getElementById('inputBody').value = '１　\n２　\n３　\n４　\n５　\n\n【もちもの】\n・';
+            document.getElementById('inputFooter').value = '下校：　　じ　　ふんごろ';
+            updatePreview();
+        }
+
+        // 初期化実行
+        window.addEventListener('DOMContentLoaded', () => {
+            initZoom();
+            updatePreview();
+        });
+        window.addEventListener('resize', initZoom);
+    </script>
+</body>
+</html>
