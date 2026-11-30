@@ -115,21 +115,21 @@
 <body class="min-h-screen flex flex-col">
 
     <!-- ヘッダー（印刷時は非表示） -->
-    <header class="no-print bg-emerald-600 text-white shadow-md sticky top-0 z-30">
+    <header class="no-print bg-purple-600 text-white shadow-md sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
                 <i data-lucide="notebook-pen" class="w-7 h-7"></i>
                 <div>
                     <h1 class="text-lg sm:text-xl font-bold tracking-wide font-maru">ミニ連絡メーカー</h1>
-                    <p class="text-xs text-emerald-100 hidden sm:block">入力するだけ！B4連絡帳にそのまま貼れるサイズでA4に面付け印刷</p>
+                    <p class="text-xs text-purple-100 hidden sm:block">入力するだけ！B4連絡帳にそのまま貼れるサイズでA4に面付け印刷</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="loadSampleData()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                <button onclick="loadSampleData()" class="bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
                     <i data-lucide="sparkles" class="w-4 h-4"></i>
                     <span>例文を入れる</span>
                 </button>
-                <button onclick="clearForm()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                <button onclick="clearForm()" class="bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                     <span>クリア</span>
                 </button>
@@ -151,27 +151,27 @@
             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
-                        <i data-lucide="layout-grid" class="w-4 h-4 text-emerald-600"></i>
+                        <i data-lucide="layout-grid" class="w-4 h-4 text-purple-600"></i>
                         <span>貼り付けサイズ＆面付け設定</span>
                     </h2>
-                    <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">B4連絡帳対応</span>
+                    <span class="text-xs bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold">B4連絡帳対応</span>
                 </div>
                 
                 <div class="grid grid-cols-2 gap-2">
                     <label class="cursor-pointer">
                         <input type="radio" name="layoutMode" value="4" checked onchange="updatePreview()" class="peer sr-only">
-                        <div class="p-2.5 rounded-lg border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition text-center">
+                        <div class="p-2.5 rounded-lg border-2 border-slate-200 peer-checked:border-purple-600 peer-checked:bg-purple-50 transition text-center">
                             <div class="font-bold text-sm text-slate-800">A4に 4枚 (2×2)</div>
                             <div class="text-xs text-slate-500 mt-0.5">約 9.5 × 13.8 cm</div>
-                            <div class="text-[11px] text-emerald-700 font-medium mt-1">B4の1ページにスッキリ貼れる標準サイズ</div>
+                            <div class="text-[11px] text-purple-700 font-medium mt-1">B4の1ページにスッキリ貼れる標準サイズ</div>
                         </div>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="layoutMode" value="2" onchange="updatePreview()" class="peer sr-only">
-                        <div class="p-2.5 rounded-lg border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition text-center">
+                        <div class="p-2.5 rounded-lg border-2 border-slate-200 peer-checked:border-purple-600 peer-checked:bg-purple-50 transition text-center">
                             <div class="font-bold text-sm text-slate-800">A4に 2枚 (上下)</div>
                             <div class="text-xs text-slate-500 mt-0.5">約 19.0 × 13.8 cm</div>
-                            <div class="text-[11px] text-emerald-700 font-medium mt-1">低学年や文字が多い日向けの大きめサイズ</div>
+                            <div class="text-[11px] text-purple-700 font-medium mt-1">低学年や文字が多い日向けの大きめサイズ</div>
                         </div>
                     </label>
                 </div>
@@ -180,7 +180,7 @@
                 <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span class="font-bold text-slate-600">書字方向：</span>
                     <div class="flex gap-1.5">
-                        <button type="button" onclick="setWritingMode('vertical')" id="btn-mode-vertical" class="mode-btn px-2.5 py-1 rounded border border-emerald-600 bg-emerald-600 text-white font-bold">縦書き（右→左）</button>
+                        <button type="button" onclick="setWritingMode('vertical')" id="btn-mode-vertical" class="mode-btn px-2.5 py-1 rounded border border-purple-600 bg-purple-600 text-white font-bold">縦書き（右→左）</button>
                         <button type="button" onclick="setWritingMode('horizontal')" id="btn-mode-horizontal" class="mode-btn px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700">横書き</button>
                     </div>
                 </div>
@@ -188,7 +188,7 @@
                 <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span class="font-bold text-slate-600">枠のデザイン：</span>
                     <div class="flex gap-1.5">
-                        <button type="button" onclick="setTheme('simple')" id="btn-theme-simple" class="theme-btn px-2.5 py-1 rounded border border-emerald-600 bg-emerald-600 text-white font-bold">シンプル</button>
+                        <button type="button" onclick="setTheme('simple')" id="btn-theme-simple" class="theme-btn px-2.5 py-1 rounded border border-purple-600 bg-purple-600 text-white font-bold">シンプル</button>
                         <button type="button" onclick="setTheme('cute')" id="btn-theme-cute" class="theme-btn px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700">まる枠（低学年向け）</button>
                         <button type="button" onclick="setTheme('double')" id="btn-theme-double" class="theme-btn px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700">二重線</button>
                     </div>
@@ -198,17 +198,17 @@
             <!-- 基本情報入力 -->
             <div class="space-y-3">
                 <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5 border-b pb-1.5">
-                    <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
+                    <i data-lucide="calendar" class="w-4 h-4 text-purple-600"></i>
                     <span>1. 日付・タイトル</span>
                 </h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">日付・曜日</label>
-                        <input type="text" id="inputDate" value="４月８日（水）のれんらく" oninput="updatePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                        <input type="text" id="inputDate" value="４月８日（水）のれんらく" oninput="updatePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">クラス名・差出人（任意）</label>
-                        <input type="text" id="inputClass" value="２年１組" oninput="updatePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                        <input type="text" id="inputClass" value="２年１組" oninput="updatePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">
                     </div>
                 </div>
             </div>
@@ -217,7 +217,7 @@
             <div class="space-y-3">
                 <div class="flex items-center justify-between border-b pb-1.5">
                     <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
-                        <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
+                        <i data-lucide="list-checks" class="w-4 h-4 text-purple-600"></i>
                         <span>2. 時間割・学習予定・もちもの</span>
                     </h2>
                     <!-- よく使う定型語句ボタン -->
@@ -227,7 +227,7 @@
                     </div>
                 </div>
                 <div>
-                    <textarea id="inputBody" rows="7" oninput="updatePreview()" placeholder="ここに連絡内容を入力してください" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm leading-relaxed focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">１　こくご（きょうかしょ・ノート）
+                    <textarea id="inputBody" rows="7" oninput="updatePreview()" placeholder="ここに連絡内容を入力してください" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm leading-relaxed focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">１　こくご（きょうかしょ・ノート）
 ２　さんすう（きょうかしょ・ノート）
 ３　たいいく（たいそうふく）
 ４　せいかつ
@@ -252,17 +252,17 @@
             <!-- 下校時刻・サイン欄 -->
             <div class="space-y-3">
                 <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5 border-b pb-1.5">
-                    <i data-lucide="clock" class="w-4 h-4 text-emerald-600"></i>
+                    <i data-lucide="clock" class="w-4 h-4 text-purple-600"></i>
                     <span>3. 下校時刻・おうちの方へ</span>
                 </h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">下校時刻・お知らせ</label>
-                        <input type="text" id="inputFooter" value="下校：１４じ４５ふんごろ" oninput="updatePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                        <input type="text" id="inputFooter" value="下校：１４じ４５ふんごろ" oninput="updatePreview()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">
                     </div>
                     <div class="flex items-end pb-1">
                         <label class="flex items-center gap-2 cursor-pointer select-none">
-                            <input type="checkbox" id="inputSignBox" checked onchange="updatePreview()" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                            <input type="checkbox" id="inputSignBox" checked onchange="updatePreview()" class="w-4 h-4 text-purple-600 rounded focus:ring-purple-500">
                             <span class="text-xs font-bold text-slate-700">「おうちの人のサイン欄」をつける</span>
                         </label>
                     </div>
@@ -275,7 +275,7 @@
         <section class="lg:col-span-7 flex flex-col">
             <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3 bg-white px-4 py-2.5 rounded-xl shadow-sm border border-slate-200">
                 <div class="flex items-center gap-2 text-sm font-bold text-slate-700">
-                    <i data-lucide="eye" class="w-4 h-4 text-emerald-600"></i>
+                    <i data-lucide="eye" class="w-4 h-4 text-purple-600"></i>
                     <span>印刷プレビュー（A4用紙）</span>
                 </div>
                 <div class="flex items-center gap-2 text-xs text-slate-500">
@@ -294,7 +294,7 @@
             </div>
 
             <div class="no-print mt-3 text-xs text-slate-500 flex items-center gap-1.5 px-1">
-                <i data-lucide="info" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <i data-lucide="info" class="w-4 h-4 text-purple-600 shrink-0"></i>
                 <span>印刷ダイアログが開いたら、用紙サイズを「A4」、倍率を「100%（実際のサイズ）」に設定して印刷してください。</span>
             </div>
         </section>
@@ -344,12 +344,12 @@
         function setWritingMode(mode) {
             currentWritingMode = mode;
             document.querySelectorAll('.mode-btn').forEach(btn => {
-                btn.classList.remove('border-emerald-600', 'bg-emerald-600', 'text-white', 'font-bold');
+                btn.classList.remove('border-purple-600', 'bg-purple-600', 'text-white', 'font-bold');
                 btn.classList.add('border-slate-300', 'bg-white', 'text-slate-700');
             });
             const activeBtn = document.getElementById(`btn-mode-${mode}`);
             activeBtn.classList.remove('border-slate-300', 'bg-white', 'text-slate-700');
-            activeBtn.classList.add('border-emerald-600', 'bg-emerald-600', 'text-white', 'font-bold');
+            activeBtn.classList.add('border-purple-600', 'bg-purple-600', 'text-white', 'font-bold');
             updatePreview();
         }
 
@@ -357,12 +357,12 @@
         function setTheme(theme) {
             currentTheme = theme;
             document.querySelectorAll('.theme-btn').forEach(btn => {
-                btn.classList.remove('border-emerald-600', 'bg-emerald-600', 'text-white', 'font-bold');
+                btn.classList.remove('border-purple-600', 'bg-purple-600', 'text-white', 'font-bold');
                 btn.classList.add('border-slate-300', 'bg-white', 'text-slate-700');
             });
             const activeBtn = document.getElementById(`btn-theme-${theme}`);
             activeBtn.classList.remove('border-slate-300', 'bg-white', 'text-slate-700');
-            activeBtn.classList.add('border-emerald-600', 'bg-emerald-600', 'text-white', 'font-bold');
+            activeBtn.classList.add('border-purple-600', 'bg-purple-600', 'text-white', 'font-bold');
             updatePreview();
         }
 
