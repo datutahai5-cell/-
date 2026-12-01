@@ -176,15 +176,6 @@
                     </label>
                 </div>
 
-                <!-- 枠デザイン選択 -->
-                <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="font-bold text-slate-600">書字方向：</span>
-                    <div class="flex gap-1.5">
-                        <button type="button" onclick="setWritingMode('vertical')" id="btn-mode-vertical" class="mode-btn px-2.5 py-1 rounded border border-purple-600 bg-purple-600 text-white font-bold">縦書き（右→左）</button>
-                        <button type="button" onclick="setWritingMode('horizontal')" id="btn-mode-horizontal" class="mode-btn px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700">横書き</button>
-                    </div>
-                </div>
-
                 <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span class="font-bold text-slate-600">枠のデザイン：</span>
                     <div class="flex gap-1.5">
@@ -306,7 +297,6 @@
         lucide.createIcons();
 
         // 状態管理変数
-        let currentWritingMode = 'vertical'; // 'vertical'（縦書き） or 'horizontal'（横書き）
         let currentTheme = 'simple';
         let fontSizeOffset = 0; // -2 〜 +3
         let currentZoom = 0.7;
@@ -338,19 +328,6 @@
             // スケール縮小時の余白調整
             const scaledHeight = 297 * currentZoom;
             sheet.style.marginBottom = `-${297 - scaledHeight}mm`;
-        }
-
-        // 書字方向（縦書き・横書き）変更
-        function setWritingMode(mode) {
-            currentWritingMode = mode;
-            document.querySelectorAll('.mode-btn').forEach(btn => {
-                btn.classList.remove('border-purple-600', 'bg-purple-600', 'text-white', 'font-bold');
-                btn.classList.add('border-slate-300', 'bg-white', 'text-slate-700');
-            });
-            const activeBtn = document.getElementById(`btn-mode-${mode}`);
-            activeBtn.classList.remove('border-slate-300', 'bg-white', 'text-slate-700');
-            activeBtn.classList.add('border-purple-600', 'bg-purple-600', 'text-white', 'font-bold');
-            updatePreview();
         }
 
         // テーマ変更
@@ -439,15 +416,11 @@
             const actualBodyPt = baseBodyPt + (fontSizeOffset * 1.2);
             const titlePt = layoutMode === '4' ? 12 : 15;
 
-            const isVertical = currentWritingMode === 'vertical';
             let fontClass = currentTheme === 'cute' ? 'font-maru' : '';
-            if (isVertical) {
-                fontClass += ' vertical-card';
-            }
+            fontClass += ' vertical-card';
 
             let cardHtml = '';
 
-            if (isVertical) {
                 // ==========================================
                 // 縦書き（右から左へ）レイアウトの生成
                 // ==========================================
@@ -506,64 +479,6 @@
                         </div>
                     </div>
                 `;
-            } else {
-                // ==========================================
-                // 横書き（左から右へ）レイアウトの生成
-                // ==========================================
-                let cardExtraStyle = '';
-                let headerStyle = 'border-bottom: 2px solid #334155; padding-bottom: 2mm; margin-bottom: 2.5mm;';
-
-                if (currentTheme === 'cute') {
-                    cardExtraStyle = 'border: 2.5px dashed #475569; border-radius: 16px;';
-                    headerStyle = 'border-bottom: 2px dotted #64748b; padding-bottom: 2mm; margin-bottom: 2.5mm; background-color: #f8fafc; margin: -4mm -5mm 2.5mm -5mm; padding: 3.5mm 5mm 2mm 5mm; border-radius: 14px 14px 0 0;';
-                } else if (currentTheme === 'double') {
-                    cardExtraStyle = 'border: 4px double #1e293b; border-radius: 4px;';
-                    headerStyle = 'border-bottom: 3px double #1e293b; padding-bottom: 2mm; margin-bottom: 2.5mm;';
-                }
-
-                const formattedBody = escapeHtml(bodyText)
-                    .split('\n')
-                    .map(line => {
-                        if (line.trim().startsWith('【') && line.includes('】')) {
-                            return `<div style="font-weight: 700; margin-top: 1.5mm; margin-bottom: 0.5mm; background: #f1f5f9; padding: 0.5mm 1.5mm; border-radius: 3px; display: inline-block;">${line}</div>`;
-                        }
-                        return `<div>${line || '&nbsp;'}</div>`;
-                    })
-                    .join('');
-
-                cardHtml = `
-                    <div class="renraku-card ${fontClass}" style="${cardExtraStyle}">
-                        <div>
-                            <!-- ヘッダー -->
-                            <div style="${headerStyle} display: flex; justify-content: space-between; align-items: baseline; gap: 2mm;">
-                                <div style="font-weight: 700; font-size: ${titlePt}pt; letter-spacing: 0.02em;">
-                                    ${escapeHtml(dateText) || '　'}
-                                </div>
-                                <div style="font-size: ${titlePt - 2.5}pt; color: #475569; white-space: nowrap;">
-                                    ${escapeHtml(classText)}
-                                </div>
-                            </div>
-
-                            <!-- 本文 -->
-                            <div style="font-size: ${actualBodyPt}pt; line-height: 1.48; word-break: break-all;">
-                                ${formattedBody}
-                            </div>
-                        </div>
-
-                        <!-- フッター（下校時刻＆サイン欄） -->
-                        <div style="margin-top: 2mm; padding-top: 2mm; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: flex-end; gap: 2mm;">
-                            <div style="font-size: ${actualBodyPt - 0.5}pt; font-weight: 700;">
-                                ${escapeHtml(footerText)}
-                            </div>
-                            ${showSignBox ? `
-                            <div style="border: 1px solid #475569; border-radius: 4px; width: ${layoutMode === '4' ? '26mm' : '34mm'}; height: ${layoutMode === '4' ? '10mm' : '12mm'}; padding: 0.5mm 1.5mm; font-size: 7pt; color: #475569; flex-shrink: 0;">
-                                おうちの人サイン
-                            </div>
-                            ` : ''}
-                        </div>
-                    </div>
-                `;
-            }
 
             // 枚数分複製して配置
             const count = parseInt(layoutMode, 10);
