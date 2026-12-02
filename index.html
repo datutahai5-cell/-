@@ -80,6 +80,20 @@
             text-combine-upright: all;
         }
 
+        /* 丸で囲んだ頭文字の印（し・く・も・れ） */
+        .kana-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.55em;
+            height: 1.55em;
+            border: 1.6px solid #334155;
+            border-radius: 50%;
+            font-weight: 700;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
         /* 印刷時の専用スタイル */
         @media print {
             @page {
@@ -204,31 +218,23 @@
                 </div>
             </div>
 
-            <!-- 連絡内容入力 -->
+            <!-- 時間割入力 -->
             <div class="space-y-3">
                 <div class="flex items-center justify-between border-b pb-1.5">
                     <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
-                        <i data-lucide="list-checks" class="w-4 h-4 text-purple-600"></i>
-                        <span>2. 時間割・学習予定・もちもの</span>
+                        <i data-lucide="calendar-days" class="w-4 h-4 text-purple-600"></i>
+                        <span>2. 時間割</span>
                     </h2>
-                    <!-- よく使う定型語句ボタン -->
-                    <div class="flex gap-1">
-                        <button type="button" onclick="insertSnippet('１　\n２　\n３　\n４　\n５　')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300">+ 5時間割</button>
-                        <button type="button" onclick="insertSnippet('【もちもの】\n・')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300">+ もちもの</button>
-                    </div>
+                    <button type="button" onclick="insertSnippet('１　\n２　\n３　\n４　\n５　')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300">+ 5時間割</button>
                 </div>
                 <div>
-                    <textarea id="inputBody" rows="7" oninput="updatePreview()" placeholder="ここに連絡内容を入力してください" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm leading-relaxed focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">１　こくご（きょうかしょ・ノート）
+                    <textarea id="inputSchedule" rows="6" oninput="updatePreview()" placeholder="時間割を入力してください" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm leading-relaxed focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">１　こくご（きょうかしょ・ノート）
 ２　さんすう（きょうかしょ・ノート）
 ３　たいいく（たいそうふく）
 ４　せいかつ
-５　がっかつ
-
-【もちもの】
-・ぞうきん２まい（きめいする）
-・おどうぐばこ</textarea>
+５　がっかつ</textarea>
                 </div>
-                
+
                 <!-- 文字サイズ微調整 -->
                 <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
                     <span class="text-xs font-bold text-slate-600">文字の大きさ：</span>
@@ -240,11 +246,39 @@
                 </div>
             </div>
 
+            <!-- 宿題・配り物・持ち物・連絡 -->
+            <div class="space-y-3">
+                <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5 border-b pb-1.5">
+                    <i data-lucide="list-checks" class="w-4 h-4 text-purple-600"></i>
+                    <span>3. 宿題・配り物・持ち物・連絡</span>
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 mb-1"><span class="kana-mark text-[11px]">し</span>宿題</label>
+                        <textarea id="inputHomework" rows="2" oninput="updatePreview()" placeholder="例：おんどく「ごんぎつね」" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm leading-relaxed focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">おんどく「ごんぎつね」</textarea>
+                    </div>
+                    <div>
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 mb-1"><span class="kana-mark text-[11px]">く</span>配り物</label>
+                        <textarea id="inputHandouts" rows="2" oninput="updatePreview()" placeholder="例：がくねんだより" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm leading-relaxed focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">がくねんだより</textarea>
+                    </div>
+                    <div>
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 mb-1"><span class="kana-mark text-[11px]">も</span>持ち物</label>
+                        <textarea id="inputBelongings" rows="2" oninput="updatePreview()" placeholder="例：ぞうきん２まい" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm leading-relaxed focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">ぞうきん２まい（きめいする）
+おどうぐばこ</textarea>
+                    </div>
+                    <div>
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 mb-1"><span class="kana-mark text-[11px]">れ</span>連絡</label>
+                        <textarea id="inputNotice" rows="2" oninput="updatePreview()" placeholder="例：あしたは４時間授業です" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm leading-relaxed focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none">あしたは４じかんじゅぎょうです</textarea>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400">空っぽの欄は、カードには出ません。</p>
+            </div>
+
             <!-- 下校時刻・サイン欄 -->
             <div class="space-y-3">
                 <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5 border-b pb-1.5">
                     <i data-lucide="clock" class="w-4 h-4 text-purple-600"></i>
-                    <span>3. 下校時刻・おうちの方へ</span>
+                    <span>4. 下校時刻・おうちの方へ</span>
                 </h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -264,7 +298,7 @@
             <div class="space-y-3">
                 <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5 border-b pb-1.5">
                     <i data-lucide="palette" class="w-4 h-4 text-purple-600"></i>
-                    <span>4. イラスト（季節）</span>
+                    <span>5. イラスト（季節）</span>
                 </h2>
                 <div class="flex flex-wrap gap-1.5">
                     <button type="button" onclick="setSeasonMode('auto')" id="btn-season-auto" class="season-btn px-2.5 py-1 rounded border border-purple-600 bg-purple-600 text-white font-bold text-xs">おまかせ</button>
@@ -607,8 +641,8 @@
         }
 
         // 定型文挿入
-        function insertSnippet(text) {
-            const textarea = document.getElementById('inputBody');
+        function insertSnippet(text, targetId) {
+            const textarea = document.getElementById(targetId || 'inputSchedule');
             const start = textarea.selectionStart;
             const end = textarea.selectionEnd;
             const current = textarea.value;
@@ -644,7 +678,11 @@
             const layoutMode = document.querySelector('input[name="layoutMode"]:checked').value; // '4' or '2'
             const dateText = document.getElementById('inputDate').value;
             const classText = document.getElementById('inputClass').value;
-            const bodyText = document.getElementById('inputBody').value;
+            const scheduleText = document.getElementById('inputSchedule').value;
+            const homeworkText = document.getElementById('inputHomework').value;
+            const handoutsText = document.getElementById('inputHandouts').value;
+            const belongingsText = document.getElementById('inputBelongings').value;
+            const noticeText = document.getElementById('inputNotice').value;
             const footerText = document.getElementById('inputFooter').value;
             const showSignBox = document.getElementById('inputSignBox').checked;
 
@@ -689,17 +727,23 @@
                     headerStyle = 'border-left: 3px double #1e293b; padding-left: 2mm; margin-left: 2.5mm;';
                 }
 
-                // 本文の各行を縦の列として整形
-                const formattedBody = escapeHtml(bodyText)
-                    .split('\n')
-                    .map(line => {
-                        const processed = formatVerticalText(line);
-                        if (line.trim().startsWith('【') && line.includes('】')) {
-                            return `<div style="font-weight: 700; margin-right: 1.5mm; margin-left: 0.5mm; background: #f1f5f9; padding: 1.5mm 0.5mm; border-radius: 3px; display: inline-block;">${processed}</div>`;
-                        }
-                        return `<div>${processed || '&nbsp;'}</div>`;
-                    })
-                    .join('');
+                // 本文の組み立て（時間割＋丸印つきの4点。空の欄は出さない）
+                const bodyGroups = [];
+                const schedLines = scheduleText.split('\n');
+                if (schedLines.some(l => l.trim())) {
+                    bodyGroups.push(schedLines.map(line => formatVerticalText(escapeHtml(line)) || '&nbsp;'));
+                }
+                [[homeworkText, 'し'], [handoutsText, 'く'], [belongingsText, 'も'], [noticeText, 'れ']].forEach(([text, mark]) => {
+                    const lines = text.split('\n');
+                    if (!lines.some(l => l.trim())) return;
+                    bodyGroups.push(lines.map((line, i) => {
+                        const markHtml = i === 0 ? '<span class="kana-mark" style="margin-bottom: 0.4em;">' + mark + '</span>' : '';
+                        return markHtml + (formatVerticalText(escapeHtml(line)) || '&nbsp;');
+                    }));
+                });
+                const formattedBody = bodyGroups.map((cols, gi) =>
+                    cols.map((html, ci) => '<div' + (gi > 0 && ci === 0 ? ' style="margin-right: 2.2mm;"' : '') + '>' + html + '</div>').join('')
+                ).join('');
 
                 cardHtml = `
                     <div class="renraku-card ${fontClass}" style="${cardExtraStyle}">
@@ -757,13 +801,21 @@
                 {
                     date: '４月９日（木）のれんらく',
                     cls: '１年１組',
-                    body: '１　がっこうたんけん\n２　こくご（ひらがな）\n３　せいかつ（おどうぐばこのつかいかた）\n\n【もちもの】\n・れんらくぶくろ\n・ふでばこ（えんぴつ５ほん・けしごむ）\n・ハンカチ、ティッシュ',
+                    schedule: '１　がっこうたんけん\n２　こくご（ひらがな）\n３　せいかつ（おどうぐばこのつかいかた）',
+                    homework: 'ひらがなプリント１まい',
+                    handouts: 'がっこうからのおたより',
+                    belongings: 'れんらくぶくろ\nふでばこ（えんぴつ５ほん・けしごむ）\nハンカチ、ティッシュ',
+                    notice: '',
                     footer: '下校：１１じ３０ぷんごろ'
                 },
                 {
                     date: '９月１日（火）のれんらく',
                     cls: '３年２組',
-                    body: '１　始業式・学活\n２　国語（教科書・ノート）\n３　算数（教科書・ノート）\n４　社会\n\n【もちもの】\n・夏休みのしゅくだい\n・うわばき、たいいくぎ\n・ぞうきん２まい',
+                    schedule: '１　始業式・学活\n２　国語（教科書・ノート）\n３　算数（教科書・ノート）\n４　社会',
+                    homework: '夏休みのしゅくだいの のこり',
+                    handouts: 'じかんわりひょう',
+                    belongings: 'うわばき、たいいくぎ\nぞうきん２まい',
+                    notice: 'あしたから給食が始まります',
                     footer: '下校：１３じ３０ぷんごろ'
                 }
             ];
@@ -773,7 +825,11 @@
 
             document.getElementById('inputDate').value = next.date;
             document.getElementById('inputClass').value = next.cls;
-            document.getElementById('inputBody').value = next.body;
+            document.getElementById('inputSchedule').value = next.schedule;
+            document.getElementById('inputHomework').value = next.homework;
+            document.getElementById('inputHandouts').value = next.handouts;
+            document.getElementById('inputBelongings').value = next.belongings;
+            document.getElementById('inputNotice').value = next.notice;
             document.getElementById('inputFooter').value = next.footer;
             updatePreview();
         }
@@ -781,7 +837,11 @@
         // フォームクリア
         function clearForm() {
             document.getElementById('inputDate').value = '　月　日（　）のれんらく';
-            document.getElementById('inputBody').value = '１　\n２　\n３　\n４　\n５　\n\n【もちもの】\n・';
+            document.getElementById('inputSchedule').value = '１　\n２　\n３　\n４　\n５　';
+            document.getElementById('inputHomework').value = '';
+            document.getElementById('inputHandouts').value = '';
+            document.getElementById('inputBelongings').value = '';
+            document.getElementById('inputNotice').value = '';
             document.getElementById('inputFooter').value = '下校：　　じ　　ふんごろ';
             updatePreview();
         }
